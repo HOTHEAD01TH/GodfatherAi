@@ -3,11 +3,14 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { projectsStore } from '@/stores/projects';
 
 export default function NewProject() {
   const [prompt, setPrompt] = useState('');
   const [isGenerating, setIsGenerating] = useState(false);
   const router = useRouter();
+
+  const setProject = projectsStore(state => state.set);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -23,6 +26,11 @@ export default function NewProject() {
       if (!response.ok) throw new Error('Failed to generate project');
       
       const data = await response.json();
+      setProject(data.projectId, {   
+        files: data.files,
+        explanation: data.explanation
+      });
+      
       router.push(`/editor/${data.projectId}`);
     } catch (error) {
       console.error('Error generating project:', error);
