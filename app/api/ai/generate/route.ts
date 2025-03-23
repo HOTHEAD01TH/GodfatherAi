@@ -1,0 +1,87 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { GoogleGenerativeAI } from '@google/generative-ai';
+import { auth } from '@clerk/nextjs/server';
+import { v4 as uuidv4 } from 'uuid';
+
+// Initialize the Google Generative AI SDK
+const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || '');
+
+interface GenerateRequest {
+  prompt: string;
+}
+
+interface GeneratedFiles {
+  files: Record<string, string>;
+  explanation: string;
+}
+
+export async function POST(request: NextRequest) {
+  try {
+    // Check authentication
+    const { userId } = await auth();
+    if (!userId) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    // Parse request body
+    const { prompt } = await request.json() as GenerateRequest;
+    if (!prompt) {
+      return NextResponse.json({ error: 'Prompt is required' }, { status: 400 });
+    }
+
+    // Project ID for the new project
+    const projectId = uuidv4();
+
+    // Prepare prompt for Gemini
+    const enhancedPrompt = `
+      Act as an expert web developer. I need you to create a web application based on this description: "${prompt}".
+      
+      Generate the following files:
+      1. index.html - The main HTML file
+      2. styles.css - CSS styles for the application
+      3. script.js - JavaScript code for the application
+      
+      For each file, provide only the code without any explanations or markdown formatting.
+      Format your response exactly like this JSON structure:
+      {
+        "files": {
+          "index.html": "<!-- HTML content here -->",
+          "styles.css": "/* CSS content here */",
+          "script.js": "// JavaScript content here"
+        },
+        "explanation": "Brief explanation of what the app does and how it works"
+      }
+    `;
+
+    // Generate content with Gemini
+    const model = genAI.getGenerativeModel({ model: "gemini-1.5-pro" });
+    const result = await model.generateContent(enhancedPrompt);
+    const response = await result.response;
+    const text = response.text();
+    
+    // Parse the JSON output
+    let generatedFiles: GeneratedFiles;
+    try {
+      // Extract JSON from the text (in case Gemini adds any extra text)
+      const jsonMatch = text.match(/\{[\s\S]*\}/);
+      if (!jsonMatch) throw new Error("No valid JSON found in the response");
+      
+      generatedFiles = JSON.parse(jsonMatch[0]);
+    } catch (error) {
+      console.error("Error parsing Gemini output:", error);
+      return NextResponse.json({ error: 'Failed to parse AI output' }, { status: 500 });
+    }
+
+    // TODO: In a real app, save project files to a database
+
+    // Return the project info
+    return NextResponse.json({
+      projectId,
+      files: generatedFiles.files,
+      explanation: generatedFiles.explanation
+    });
+  } catch (error) {
+    console.error("Error generating project:", error);
+    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+  }
+}
