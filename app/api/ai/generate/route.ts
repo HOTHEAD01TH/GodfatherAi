@@ -24,9 +24,15 @@ export async function POST(request: NextRequest) {
     }
 
     // Parse request body
-    const { prompt } = await request.json() as GenerateRequest;
-    if (!prompt) {
-      return NextResponse.json({ error: 'Prompt is required' }, { status: 400 });
+    let prompt: string;
+    try {
+      const body = await request.json();
+      prompt = body.prompt;
+      if (!prompt) {
+        return NextResponse.json({ error: 'Prompt is required' }, { status: 400 });
+      }
+    } catch (e) {
+      return NextResponse.json({ error: 'Invalid request body' }, { status: 400 });
     }
 
     // Project ID for the new project
@@ -47,7 +53,7 @@ export async function POST(request: NextRequest) {
         "files": {
           "index.html": "<!-- HTML content here -->",
           "styles.css": "/* CSS content here */",
-          "script.js": "// JavaScript content here"
+          "script.js": "// JavaScript code here"
         },
         "explanation": "Brief explanation of what the app does and how it works"
       }
@@ -93,8 +99,11 @@ export async function POST(request: NextRequest) {
     });
   } catch (error) {
     console.error("Error generating project:", error);
-    if (error instanceof Error && error.message === 'Request timed out') {
-      return NextResponse.json({ error: 'Request timed out. Please try again with a simpler prompt.' }, { status: 504 });
+    if (error instanceof Error) {
+      if (error.message === 'Request timed out') {
+        return NextResponse.json({ error: 'Request timed out. Please try again with a simpler prompt.' }, { status: 504 });
+      }
+      return NextResponse.json({ error: error.message }, { status: 500 });
     }
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }

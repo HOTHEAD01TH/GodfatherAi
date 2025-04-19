@@ -44,12 +44,17 @@ export default function NewProject() {
         body: JSON.stringify({ prompt }),
       });
       
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || 'Failed to generate project');
+      let data;
+      try {
+        data = await response.json();
+      } catch (e) {
+        throw new Error('Failed to parse server response');
       }
       
-      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error || 'Failed to generate project');
+      }
+      
       setProject(data.projectId, {   
         files: data.files,
         explanation: data.explanation
