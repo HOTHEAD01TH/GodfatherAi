@@ -126,8 +126,15 @@ export default function EditorClient({ projectId }: EditorClientProps) {
   // Prepare files for Sandpack with default HTML if not provided
   const sandpackFiles: SandpackFiles = {};
   
-  // Ensure we have an index.html file
-  const hasIndexHtml = Object.keys(project.files).some(file => file.includes('index.html'));
+  // First add all project files
+  Object.entries(project.files).forEach(([path, content]) => {
+    // Ensure all paths start with a slash for consistency
+    const normalizedPath = path.startsWith('/') ? path : `/${path}`;
+    sandpackFiles[normalizedPath] = { code: content };
+  });
+  
+  // Then add default files only if they don't already exist
+  const hasIndexHtml = Object.keys(sandpackFiles).some(file => file.includes('index.html'));
   if (!hasIndexHtml) {
     sandpackFiles['/index.html'] = {
       code: `<!DOCTYPE html>
@@ -146,7 +153,7 @@ export default function EditorClient({ projectId }: EditorClientProps) {
   }
   
   // Ensure we have styles.css file
-  const hasStyles = Object.keys(project.files).some(file => file.includes('styles.css'));
+  const hasStyles = Object.keys(sandpackFiles).some(file => file.includes('styles.css'));
   if (!hasStyles) {
     sandpackFiles['/styles.css'] = {
       code: `body {
@@ -158,11 +165,6 @@ export default function EditorClient({ projectId }: EditorClientProps) {
 }`
     };
   }
-  
-  // Add all project files
-  Object.entries(project.files).forEach(([path, content]) => {
-    sandpackFiles[path] = { code: content };
-  });
 
   return (
     <div className="h-screen w-full flex flex-col bg-gray-900 overflow-hidden">
@@ -215,7 +217,7 @@ export default function EditorClient({ projectId }: EditorClientProps) {
                 entry: "/index.html",
               }}
               options={{
-                autorun: true,
+                autorun: false,
                 externalResources: ["https://cdn.tailwindcss.com"]
               }}
             >

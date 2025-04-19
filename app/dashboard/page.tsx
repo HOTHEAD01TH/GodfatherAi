@@ -14,26 +14,26 @@ export default async function Dashboard() {
   const projects = []; // Mock empty projects array
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <header className="bg-white shadow">
+    <div className="min-h-screen bg-gray-900">
+      <header className="bg-gray-800 shadow">
         <div className="max-w-7xl mx-auto px-4 py-4 sm:px-6 flex justify-between items-center">
-          <h1 className="text-2xl font-bold text-gray-900">AI Code Builder</h1>
+          <h1 className="text-xl font-bold text-white">AI Code Builder</h1>
           <UserButton afterSignOutUrl="/" />
         </div>
       </header>
 
       <main className="max-w-7xl mx-auto px-4 py-6 sm:px-6">
         <div className="flex justify-between items-center mb-6">
-          <h2 className="text-xl font-semibold">Your Projects</h2>
+          <h2 className="text-xl font-semibold text-white">Your Projects</h2>
           <Link href="/new" className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">
             New Project
           </Link>
         </div>
 
         {projects.length === 0 ? (
-          <div className="text-center py-12 bg-white rounded-lg shadow">
-            <h3 className="text-lg font-medium mb-2">No projects yet</h3>
-            <p className="text-gray-500 mb-4">Create your first project to get started</p>
+          <div className="text-center py-12 bg-gray-800 rounded-lg shadow border border-gray-700">
+            <h3 className="text-lg font-medium mb-2 text-white">No projects yet</h3>
+            <p className="text-gray-300 mb-4">Create your first project to get started</p>
             <Link href="/new" className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">
               Create Project
             </Link>

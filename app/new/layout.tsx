@@ -1,4 +1,3 @@
-import Navbar from '../components/Navbar';
 
 export default function NewProjectLayout({
   children,
@@ -7,7 +6,6 @@ export default function NewProjectLayout({
 }) {
   return (
     <div className="min-h-screen flex flex-col">
-      <Navbar />
       <main className="flex-grow">{children}</main>
     </div>
   );

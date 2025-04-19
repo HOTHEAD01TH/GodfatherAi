@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { auth } from '@clerk/nextjs/server';
-import Navbar from './components/Navbar';
+
 
 export default async function Home() {
   const { userId } = await auth();
@@ -8,7 +8,7 @@ export default async function Home() {
 
   return (
     <div className="min-h-screen flex flex-col bg-gray-50">
-      <Navbar />
+
       <div className="flex-grow flex flex-col items-center justify-center p-4">
         <div className="max-w-4xl mx-auto text-center">
           <h1 className="text-5xl font-bold mb-6 bg-clip-text text-transparent bg-gradient-to-r from-blue-500 to-purple-600">
