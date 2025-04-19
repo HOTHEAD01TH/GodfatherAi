@@ -7,8 +7,7 @@ export default clerkMiddleware(
     if (!isPublicRoute(req)) {
       await auth.protect();
     }
-  },
-  { debug: true }
+  }
 );
 
 export const config = {

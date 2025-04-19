@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { projectsStore } from '@/stores/projects';
 import { useAuth } from '@clerk/nextjs';
+import { BackgroundBeams } from '../components/background';
 
 export default function NewProject() {
   const [prompt, setPrompt] = useState('');
@@ -24,9 +25,9 @@ export default function NewProject() {
   // Show loading state while checking auth
   if (!isLoaded) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
+      <div className="flex items-center justify-center min-h-screen bg-black">
         <div className="text-center">
-          <p className="text-lg text-gray-600">Loading...</p>
+          <p className="text-lg text-gray-200">Loading...</p>
         </div>
       </div>
     );
@@ -61,38 +62,42 @@ export default function NewProject() {
   };
 
   return (
-    <div className="max-w-3xl mx-auto bg-white p-6 rounded-lg shadow mt-8">
-      <h1 className="text-2xl font-bold mb-6">Create New Project</h1>
+    <div className="min-h-screen bg-black flex justify-center items-center p-4 relative overflow-hidden">
+      <BackgroundBeams className="opacity-35" />
       
-      <form onSubmit={handleSubmit}>
-        <div className="mb-4">
-          <label htmlFor="prompt" className="block text-sm font-medium text-gray-700 mb-2">
-            Describe what you want to build
-          </label>
-          <textarea
-            id="prompt"
-            rows={6}
-            className="w-full p-3 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
-            placeholder="Example: A todo list app with React and local storage for saving tasks"
-            value={prompt}
-            onChange={(e) => setPrompt(e.target.value)}
-            required
-          />
-        </div>
+      <div className="max-w-3xl w-full bg-gray-900/60 backdrop-blur-sm p-8 rounded-lg shadow-xl border border-gray-600 relative z-10">
+        <h1 className="text-3xl font-bold mb-8 text-white">Create New Project</h1>
         
-        <div className="flex justify-between">
-          <Link href="/dashboard" className="px-4 py-2 border border-gray-300 rounded hover:bg-gray-50">
-            Cancel
-          </Link>
-          <button
-            type="submit"
-            disabled={isGenerating || !prompt.trim()}
-            className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 disabled:opacity-50"
-          >
-            {isGenerating ? 'Generating...' : 'Create Project'}
-          </button>
-        </div>
-      </form>
+        <form onSubmit={handleSubmit}>
+          <div className="mb-6">
+            <label htmlFor="prompt" className="block text-sm font-medium text-gray-200 mb-2">
+              Describe what you want to build
+            </label>
+            <textarea
+              id="prompt"
+              rows={6}
+              className="w-full p-4 bg-gray-800 border border-gray-600 rounded-md focus:ring-blue-500 focus:border-blue-500 text-white"
+              placeholder="Example: A todo list app with React and local storage for saving tasks"
+              value={prompt}
+              onChange={(e) => setPrompt(e.target.value)}
+              required
+            />
+          </div>
+          
+          <div className="flex justify-between">
+            <Link href="/dashboard" className="px-5 py-2.5 border border-gray-600 text-gray-200 rounded hover:bg-gray-800">
+              Cancel
+            </Link>
+            <button
+              type="submit"
+              disabled={isGenerating || !prompt.trim()}
+              className="px-5 py-2.5 bg-blue-600 text-white rounded hover:bg-blue-700 disabled:opacity-50"
+            >
+              {isGenerating ? 'Generating...' : 'Create Project'}
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
   );
 }

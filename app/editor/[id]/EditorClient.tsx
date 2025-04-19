@@ -15,6 +15,8 @@ import { UserButton } from '@clerk/nextjs';
 import { projectsStore } from '@/stores/projects';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import JSZip from 'jszip';
+import { saveAs } from 'file-saver';
 
 interface ProjectData {
   files: Record<string, string>;
@@ -44,6 +46,7 @@ export default function EditorClient({ projectId }: EditorClientProps) {
   const [activeTab, setActiveTab] = useState('editor');
   const [aiPrompt, setAiPrompt] = useState('');
   const [isGenerating, setIsGenerating] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
   const router = useRouter();
 
   const getProject = projectsStore(state => state.get);
@@ -112,6 +115,61 @@ export default function EditorClient({ projectId }: EditorClientProps) {
       console.error('Error updating project with AI:', error);
     } finally {
       setIsGenerating(false);
+    }
+  };
+
+  const handleExportZip = async () => {
+    if (!project) return;
+    
+    setIsExporting(true);
+    try {
+      const zip = new JSZip();
+      
+      // Add all files to the zip
+      Object.entries(project.files).forEach(([path, content]) => {
+        // Remove leading slash if present
+        const filePath = path.startsWith('/') ? path.substring(1) : path;
+        zip.file(filePath, content);
+      });
+      
+      // Add default files if not already included
+      const fileNames = Object.keys(project.files).map(file => 
+        file.startsWith('/') ? file.substring(1) : file
+      );
+      
+      if (!fileNames.includes('index.html')) {
+        zip.file('index.html', `<!DOCTYPE html>
+<html>
+  <head>
+    <title>Project</title>
+    <meta charset="UTF-8" />
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <div id="app"></div>
+    <script src="index.js"></script>
+  </body>
+</html>`);
+      }
+      
+      if (!fileNames.includes('styles.css')) {
+        zip.file('styles.css', `body {
+  font-family: sans-serif;
+}
+
+#app {
+  padding: 20px;
+}`);
+      }
+      
+      // Generate and download the zip file
+      const content = await zip.generateAsync({ type: 'blob' });
+      saveAs(content, 'project.zip');
+    } catch (error) {
+      console.error('Failed to export project:', error);
+      alert('Failed to export project');
+    } finally {
+      setIsExporting(false);
     }
   };
 
@@ -198,6 +256,13 @@ export default function EditorClient({ projectId }: EditorClientProps) {
             </div>
           </div>
           <div className="flex items-center space-x-4">
+            <button
+              onClick={handleExportZip}
+              disabled={isExporting}
+              className="px-3 py-1 text-sm bg-blue-600 text-white rounded hover:bg-blue-700 disabled:opacity-50"
+            >
+              {isExporting ? 'Exporting...' : 'Export ZIP'}
+            </button>
             <Link href="/dashboard" className="text-sm text-gray-300 hover:text-white">
               Dashboard
             </Link>
@@ -223,7 +288,7 @@ export default function EditorClient({ projectId }: EditorClientProps) {
             >
               <div className="flex h-full flex-col">
                 <div className="flex items-center justify-between bg-gray-800 p-1 border-b border-gray-700">
-                  <FileTabs />
+    
                   <div className="flex items-center">
                     <RunButton />
                     <UnstyledOpenInCodeSandboxButton className="px-2 py-1 text-gray-300 hover:text-white text-sm" />
