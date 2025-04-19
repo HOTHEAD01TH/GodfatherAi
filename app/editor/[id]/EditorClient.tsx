@@ -7,11 +7,14 @@ import {
   SandpackCodeEditor,
   SandpackPreview,
   FileTabs,
-  SandpackFiles
+  SandpackFiles,
+  UnstyledOpenInCodeSandboxButton,
+  useSandpack
 } from '@codesandbox/sandpack-react';
 import { UserButton } from '@clerk/nextjs';
 import { projectsStore } from '@/stores/projects';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 
 interface ProjectData {
   files: Record<string, string>;
@@ -22,8 +25,20 @@ interface EditorClientProps {
   projectId: string;
 }
 
+function RunButton() {
+  const { sandpack } = useSandpack();
+  
+  return (
+    <button
+      onClick={() => sandpack.runSandpack()}
+      className="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700 disabled:opacity-50 m-2"
+    >
+      Run
+    </button>
+  );
+}
+
 export default function EditorClient({ projectId }: EditorClientProps) {
-  // Rest of your component code, replacing all params.id with projectId prop
   const [project, setProject] = useState<ProjectData | null>(null);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('editor');
@@ -108,34 +123,18 @@ export default function EditorClient({ projectId }: EditorClientProps) {
     return <div className="min-h-screen flex items-center justify-center bg-gray-900 text-white">Project not found</div>;
   }
 
-  // Prepare files for Sandpack
+  // Prepare files for Sandpack with default HTML if not provided
   const sandpackFiles: SandpackFiles = {};
-  Object.entries(project.files).forEach(([path, content]) => {
-    sandpackFiles[path] = { code: content };
-  });
-
-  return (
-    <div className="min-h-screen flex flex-col bg-gray-900">
-      <header className="bg-gray-800 shadow z-10">
-        <div className="max-w-7xl mx-auto px-4 py-4 sm:px-6 flex justify-between items-center">
-          <h1 className="text-xl font-bold text-white">AI Code Builder</h1>
-          <UserButton afterSignOutUrl="/" />
-        </div>
-      </header>
-
-      <div className="flex-1 flex flex-col">
-        <SandpackProvider
-          template="vanilla"
-          files={sandpackFiles}
-          theme="dark"
-          customSetup={{
-            entry: "/index.html",
-            files: {
-              "/index.html": {
-                code: `<!DOCTYPE html>
+  
+  // Ensure we have an index.html file
+  const hasIndexHtml = Object.keys(project.files).some(file => file.includes('index.html'));
+  if (!hasIndexHtml) {
+    sandpackFiles['/index.html'] = {
+      code: `<!DOCTYPE html>
 <html>
   <head>
-    <title>Todo App</title>
+    <title>Project</title>
+    <meta charset="UTF-8" />
     <link rel="stylesheet" href="styles.css">
   </head>
   <body>
@@ -143,109 +142,142 @@ export default function EditorClient({ projectId }: EditorClientProps) {
     <script src="index.js"></script>
   </body>
 </html>`
-              },
-              "/styles.css": sandpackFiles["styles.css"] || { code: "" },
-              "/index.js": sandpackFiles["index.js"] || sandpackFiles["script.js"] || { code: "" }
-            }
-          }}
-          options={{
-            showNavigator: false,
-            showTabs: true,
-            showLineNumbers: true,
-            showInlineErrors: true,
-            wrapContent: true,
-            editorHeight: "70vh",
-            classes: {
-              "sp-wrapper": "!bg-gray-900",
-              "sp-layout": "!bg-gray-900",
-              "sp-tab-button": "!bg-gray-800 !text-gray-300",
-              "sp-tab-button-active": "!bg-gray-700 !text-white"
-            }
-          }}
-        >
-          <div className="flex-1 flex flex-col">
-            <div className="border-b border-gray-700">
-              <div className="max-w-7xl mx-auto px-4 sm:px-6">
-                <div className="flex space-x-8">
-                  <button
-                    className={`py-4 px-1 border-b-2 font-medium text-sm ${
-                      activeTab === 'editor'
-                        ? 'border-blue-500 text-blue-400'
-                        : 'border-transparent text-gray-400 hover:text-gray-300 hover:border-gray-600'
-                    }`}
-                    onClick={() => setActiveTab('editor')}
-                  >
-                    Code Editor
-                  </button>
-                  <button
-                    className={`py-4 px-1 border-b-2 font-medium text-sm ${
-                      activeTab === 'ai'
-                        ? 'border-blue-500 text-blue-400'
-                        : 'border-transparent text-gray-400 hover:text-gray-300 hover:border-gray-600'
-                    }`}
-                    onClick={() => setActiveTab('ai')}
-                  >
-                    AI Assistant
-                  </button>
-                </div>
-              </div>
-            </div>
+    };
+  }
+  
+  // Ensure we have styles.css file
+  const hasStyles = Object.keys(project.files).some(file => file.includes('styles.css'));
+  if (!hasStyles) {
+    sandpackFiles['/styles.css'] = {
+      code: `body {
+  font-family: sans-serif;
+}
 
-            <div className="flex-1 flex">
-              {activeTab === 'editor' ? (
-                <SandpackLayout className="!bg-gray-900">
-                  <div className="flex-1 flex flex-col">
-                    <FileTabs />
-                    <div className="flex-1 overflow-hidden">
-                      <SandpackCodeEditor 
-                        showLineNumbers={true} 
-                        showInlineErrors 
-                        wrapContent 
-                        style={{ height: '70vh' }}
-                      />
-                    </div>
-                  </div>
-                  <div className="flex-1">
-                    <SandpackPreview style={{ height: '70vh' }} />
-                  </div>
-                </SandpackLayout>
-              ) : (
-                <div className="flex-1 flex flex-col p-4 bg-gray-800">
-                  <div className="mb-4 p-4 bg-gray-700 rounded-lg">
-                    <h3 className="font-medium mb-2 text-white">Project Explanation</h3>
-                    <p className="text-gray-300">{project.explanation}</p>
-                  </div>
-                  
-                  <form onSubmit={handleAiAssist} className="flex-1 flex flex-col">
-                    <div className="mb-4 flex-1">
-                      <label htmlFor="ai-prompt" className="block text-sm font-medium text-gray-300 mb-2">
-                        Ask AI to modify your code
-                      </label>
-                      <textarea
-                        id="ai-prompt"
-                        className="w-full h-40 p-3 bg-gray-700 border border-gray-600 rounded-md text-white focus:ring-blue-500 focus:border-blue-500"
-                        placeholder="Example: Add dark mode to the application"
-                        value={aiPrompt}
-                        onChange={(e) => setAiPrompt(e.target.value)}
-                        required
-                      />
-                    </div>
-                    
-                    <button
-                      type="submit"
-                      disabled={isGenerating || !aiPrompt.trim()}
-                      className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 disabled:opacity-50"
-                    >
-                      {isGenerating ? 'Generating...' : 'Update Code'}
-                    </button>
-                  </form>
-                </div>
-              )}
+#app {
+  padding: 20px;
+}`
+    };
+  }
+  
+  // Add all project files
+  Object.entries(project.files).forEach(([path, content]) => {
+    sandpackFiles[path] = { code: content };
+  });
+
+  return (
+    <div className="h-screen w-full flex flex-col bg-gray-900 overflow-hidden">
+      <header className="bg-gray-800 shadow z-10">
+        <div className="w-full px-4 py-3 sm:px-6 flex justify-between items-center">
+          <div className="flex items-center space-x-4">
+            <Link href="/" className="text-xl font-bold text-white">
+              AI Code Builder
+            </Link>
+            <div className="flex space-x-4">
+              <button
+                className={`px-3 py-1 text-sm ${
+                  activeTab === 'editor'
+                    ? 'bg-blue-600 text-white rounded'
+                    : 'text-gray-300 hover:text-white'
+                }`}
+                onClick={() => setActiveTab('editor')}
+              >
+                Code Editor
+              </button>
+              <button
+                className={`px-3 py-1 text-sm ${
+                  activeTab === 'ai'
+                    ? 'bg-blue-600 text-white rounded'
+                    : 'text-gray-300 hover:text-white'
+                }`}
+                onClick={() => setActiveTab('ai')}
+              >
+                AI Assistant
+              </button>
             </div>
           </div>
-        </SandpackProvider>
+          <div className="flex items-center space-x-4">
+            <Link href="/dashboard" className="text-sm text-gray-300 hover:text-white">
+              Dashboard
+            </Link>
+            <UserButton afterSignOutUrl="/" />
+          </div>
+        </div>
+      </header>
+
+      <div className="flex-1 flex flex-col overflow-hidden">
+        {activeTab === 'editor' ? (
+          <div className="flex-1 overflow-hidden">
+            <SandpackProvider
+              theme="dark"
+              files={sandpackFiles}
+              template="vanilla"
+              customSetup={{
+                entry: "/index.html",
+              }}
+              options={{
+                autorun: true,
+                externalResources: ["https://cdn.tailwindcss.com"]
+              }}
+            >
+              <div className="flex h-full flex-col">
+                <div className="flex items-center justify-between bg-gray-800 p-1 border-b border-gray-700">
+                  <FileTabs />
+                  <div className="flex items-center">
+                    <RunButton />
+                    <UnstyledOpenInCodeSandboxButton className="px-2 py-1 text-gray-300 hover:text-white text-sm" />
+                  </div>
+                </div>
+                <div className="flex-1 flex">
+                  <SandpackCodeEditor 
+                    showLineNumbers={true} 
+                    showInlineErrors={true}
+                    wrapContent={true}
+                    className="w-1/2 h-full"
+                    style={{ height: 'calc(100vh - 100px)' }}
+                  />
+                  <SandpackPreview 
+                    showRefreshButton={true}
+                    showOpenInCodeSandbox={false}
+                    className="w-1/2 h-full" 
+                    style={{ height: 'calc(100vh - 100px)' }}
+                  />
+                </div>
+              </div>
+            </SandpackProvider>
+          </div>
+        ) : (
+          <div className="flex-1 p-4 bg-gray-800 overflow-auto">
+            <div className="mb-4 p-4 bg-gray-700 rounded-lg">
+              <h3 className="font-medium mb-2 text-white">Project Explanation</h3>
+              <p className="text-gray-300">{project.explanation}</p>
+            </div>
+            
+            <form onSubmit={handleAiAssist} className="flex-1 flex flex-col">
+              <div className="mb-4 flex-1">
+                <label htmlFor="ai-prompt" className="block text-sm font-medium text-gray-300 mb-2">
+                  Ask AI to modify your code
+                </label>
+                <textarea
+                  id="ai-prompt"
+                  className="w-full h-40 p-3 bg-gray-700 border border-gray-600 rounded-md text-white focus:ring-blue-500 focus:border-blue-500"
+                  placeholder="Example: Add dark mode to the application"
+                  value={aiPrompt}
+                  onChange={(e) => setAiPrompt(e.target.value)}
+                  required
+                />
+              </div>
+              
+              <button
+                type="submit"
+                disabled={isGenerating || !aiPrompt.trim()}
+                className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 disabled:opacity-50"
+              >
+                {isGenerating ? 'Generating...' : 'Update Code'}
+              </button>
+            </form>
+          </div>
+        )}
       </div>
     </div>
   );
-
 } 
