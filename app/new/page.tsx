@@ -44,7 +44,10 @@ export default function NewProject() {
         body: JSON.stringify({ prompt }),
       });
       
-      if (!response.ok) throw new Error('Failed to generate project');
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to generate project');
+      }
       
       const data = await response.json();
       setProject(data.projectId, {   
@@ -55,7 +58,7 @@ export default function NewProject() {
       router.push(`/editor/${data.projectId}`);
     } catch (error) {
       console.error('Error generating project:', error);
-      // Add error handling UI
+      alert(error instanceof Error ? error.message : 'An unexpected error occurred. Please try again.');
     } finally {
       setIsGenerating(false);
     }

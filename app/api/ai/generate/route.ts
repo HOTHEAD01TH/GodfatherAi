@@ -53,9 +53,20 @@ export async function POST(request: NextRequest) {
       }
     `;
 
-    // Generate content with Gemini
+    // Generate content with Gemini with timeout
     const model = genAI.getGenerativeModel({ model: "gemini-1.5-pro" });
-    const result = await model.generateContent(enhancedPrompt);
+    
+    // Create a timeout promise
+    const timeoutPromise = new Promise((_, reject) => {
+      setTimeout(() => reject(new Error('Request timed out')), 30000); // 30 second timeout
+    });
+
+    // Race the API call against the timeout
+    const result = await Promise.race([
+      model.generateContent(enhancedPrompt),
+      timeoutPromise
+    ]) as any;
+
     const response = await result.response;
     const text = response.text();
     
@@ -82,6 +93,9 @@ export async function POST(request: NextRequest) {
     });
   } catch (error) {
     console.error("Error generating project:", error);
+    if (error instanceof Error && error.message === 'Request timed out') {
+      return NextResponse.json({ error: 'Request timed out. Please try again with a simpler prompt.' }, { status: 504 });
+    }
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
 }
