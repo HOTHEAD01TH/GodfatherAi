@@ -17,6 +17,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import JSZip from 'jszip';
 import { saveAs } from 'file-saver';
+import { Sparkles, Bot, Package, Play, Lightbulb, Globe, AlertTriangle, Plus } from 'lucide-react';
 
 interface ProjectData {
   files: Record<string, string>;
@@ -33,9 +34,11 @@ function RunButton() {
   return (
     <button
       onClick={() => sandpack.runSandpack()}
-      className="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700 disabled:opacity-50 m-2"
+      className="group px-4 py-2 bg-gradient-to-r from-green-600 to-emerald-600 text-white rounded-lg hover:from-green-700 hover:to-emerald-700 transition-all duration-200 font-medium shadow-lg shadow-green-500/25 transform hover:scale-105"
     >
-      Run
+      <Play className="w-4 h-4 inline mr-2" />
+      Run Code
+      <span className="ml-2 group-hover:translate-x-1 transition-transform duration-200">→</span>
     </button>
   );
 }
@@ -327,11 +330,49 @@ export default function EditorClient({ projectId }: EditorClientProps) {
   };
 
   if (loading) {
-    return <div className="min-h-screen flex items-center justify-center bg-gray-900 text-white">Loading...</div>;
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-black relative overflow-hidden">
+        {/* Subtle background pattern */}
+        <div className="absolute inset-0 opacity-5">
+          <div className="absolute inset-0 bg-gradient-to-br from-purple-500/20 via-transparent to-pink-500/20"></div>
+          <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_at_50%_50%,rgba(139,92,246,0.1),transparent_50%)]"></div>
+        </div>
+        
+        <div className="text-center relative z-10">
+          <div className="w-20 h-20 border-4 border-purple-500/20 border-t-purple-500 rounded-full animate-spin mx-auto mb-6"></div>
+          <h2 className="text-2xl font-bold text-white mb-2">Loading Project</h2>
+          <p className="text-gray-400">Preparing your development environment...</p>
+        </div>
+      </div>
+    );
   }
 
   if (!project) {
-    return <div className="min-h-screen flex items-center justify-center bg-gray-900 text-white">Project not found</div>;
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-black relative overflow-hidden">
+        {/* Subtle background pattern */}
+        <div className="absolute inset-0 opacity-5">
+          <div className="absolute inset-0 bg-gradient-to-br from-purple-500/20 via-transparent to-pink-500/20"></div>
+          <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_at_50%_50%,rgba(139,92,246,0.1),transparent_50%)]"></div>
+        </div>
+        
+        <div className="text-center relative z-10 max-w-md mx-auto">
+          <div className="w-20 h-20 bg-gradient-to-r from-red-500 to-pink-500 rounded-full flex items-center justify-center mx-auto mb-6">
+            <AlertTriangle className="w-10 h-10 text-white" />
+          </div>
+          <h2 className="text-2xl font-bold text-white mb-3">Project Not Found</h2>
+          <p className="text-gray-400 mb-6">The project you're looking for doesn't exist or has been removed.</p>
+          <Link 
+            href="/new" 
+            className="inline-flex items-center px-6 py-3 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-xl hover:from-purple-700 hover:to-pink-700 transition-all duration-200 font-semibold shadow-lg shadow-purple-500/25 transform hover:scale-105"
+          >
+            <Plus className="w-5 h-5 mr-2" />
+            Create New Project
+            <span className="ml-2 group-hover:translate-x-1 transition-transform duration-200">→</span>
+          </Link>
+        </div>
+      </div>
+    );
   }
 
   // Prepare files for Sandpack with default HTML if not provided
@@ -525,47 +566,77 @@ export default function EditorClient({ projectId }: EditorClientProps) {
   }
 
   return (
-    <div className="h-screen w-full flex flex-col bg-gray-900 overflow-hidden">
-      <header className="bg-gray-800 shadow z-10">
-        <div className="w-full px-4 py-3 sm:px-6 flex justify-between items-center">
-          <div className="flex items-center space-x-4">
-            <Link href="/" className="text-xl font-bold text-white">
-              AI Code Builder
+    <div className="h-screen w-full flex flex-col bg-black overflow-hidden relative">
+      {/* Subtle background pattern */}
+      <div className="absolute inset-0 opacity-5">
+        <div className="absolute inset-0 bg-gradient-to-br from-purple-500/20 via-transparent to-pink-500/20"></div>
+        <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_at_50%_50%,rgba(139,92,246,0.1),transparent_50%)]"></div>
+      </div>
+      
+      {/* Enhanced Header with new design */}
+      <header className="relative z-10 bg-gray-900/80 backdrop-blur-xl border-b border-white/10 shadow-lg">
+        <div className="w-full px-4 py-4 sm:px-6 flex justify-between items-center">
+          <div className="flex items-center space-x-6">
+            <Link href="/" className="text-2xl font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
+              Godfather AI
             </Link>
-            <div className="flex space-x-4">
+            <div className="hidden md:block w-px h-8 bg-white/20"></div>
+            <div className="flex space-x-1">
               <button
-                className={`px-3 py-1 text-sm ${
+                className={`px-4 py-2 text-sm font-medium rounded-lg transition-all duration-200 ${
                   activeTab === 'editor'
-                    ? 'bg-blue-600 text-white rounded'
-                    : 'text-gray-300 hover:text-white'
+                    ? 'bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-lg shadow-purple-500/25'
+                    : 'text-gray-300 hover:text-white hover:bg-white/10'
                 }`}
                 onClick={() => setActiveTab('editor')}
               >
+                <Sparkles className="w-4 h-4 inline mr-2" />
                 Code Editor
               </button>
               <button
-                className={`px-3 py-1 text-sm ${
+                className={`px-4 py-2 text-sm font-medium rounded-lg transition-all duration-200 ${
                   activeTab === 'ai'
-                    ? 'bg-blue-600 text-white rounded'
-                    : 'text-gray-300 hover:text-white'
+                    ? 'bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-lg shadow-purple-500/25'
+                    : 'text-gray-300 hover:text-white hover:bg-white/10'
                 }`}
                 onClick={() => setActiveTab('ai')}
+                title="Didn't like it? Make changes to your website with AI assistance"
               >
+                <Bot className="w-4 h-4 inline mr-2" />
                 AI Assistant
               </button>
             </div>
           </div>
+          
           <div className="flex items-center space-x-4">
+            <div className="hidden md:flex items-center space-x-2 text-sm text-gray-400">
+              <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+              <span>AI System Online</span>
+            </div>
+            
             <button
               onClick={handleExportZip}
               disabled={isExporting}
-              className="px-3 py-1 text-sm bg-blue-600 text-white rounded hover:bg-blue-700 disabled:opacity-50"
+              className="group px-4 py-2 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-lg hover:from-purple-700 hover:to-pink-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 font-medium shadow-lg shadow-purple-500/25 transform hover:scale-105"
             >
-              {isExporting ? 'Exporting...' : 'Export ZIP'}
+              {isExporting ? (
+                <div className="flex items-center">
+                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></div>
+                  Exporting...
+                </div>
+              ) : (
+                <>
+                  <Package className="w-4 h-4 inline mr-2" />
+                  Export ZIP
+                  <span className="ml-2 group-hover:translate-x-1 transition-transform duration-200">→</span>
+                </>
+              )}
             </button>
-            <Link href="/dashboard" className="text-sm text-gray-300 hover:text-white">
+            
+            <Link href="/dashboard" className="px-4 py-2 text-sm text-gray-300 hover:text-white hover:bg-white/10 rounded-lg transition-all duration-200 font-medium">
               Dashboard
             </Link>
+            
             <UserButton afterSignOutUrl="/" />
           </div>
         </div>
@@ -587,75 +658,133 @@ export default function EditorClient({ projectId }: EditorClientProps) {
               }}
             >
               <div className="flex h-full flex-col">
-                <div className="flex items-center justify-between bg-gray-800 p-1 border-b border-gray-700">
-    
-                  <div className="flex items-center">
+                {/* Enhanced toolbar */}
+                <div className="flex items-center justify-between bg-gray-800/80 backdrop-blur-sm p-3 border-b border-gray-700/50">
+                  <div className="flex items-center space-x-3">
                     <RunButton />
-                    <UnstyledOpenInCodeSandboxButton className="px-2 py-1 text-gray-300 hover:text-white text-sm" />
+                    
+                    <UnstyledOpenInCodeSandboxButton className="px-4 py-2 text-gray-300 hover:text-white hover:bg-white/10 rounded-lg transition-all duration-200 font-medium" />
+                  </div>
+                  
+                  <div className="flex items-center space-x-2 text-sm text-gray-400">
+                    <div className="w-2 h-2 bg-purple-400 rounded-full animate-pulse"></div>
+                    <span>Live Preview Active</span>
                   </div>
                 </div>
+                
                 <div className="flex-1 flex">
-                  <SandpackCodeEditor 
-                    showLineNumbers={true} 
-                    showInlineErrors={true}
-                    wrapContent={true}
-                    className="w-1/2 h-full"
-                    style={{ height: 'calc(100vh - 100px)' }}
-                  />
-                  <SandpackPreview 
-                    showRefreshButton={true}
-                    showOpenInCodeSandbox={false}
-                    className="w-1/2 h-full" 
-                    style={{ height: 'calc(100vh - 100px)' }}
-                  />
+                  <div className="w-1/2 h-full relative">
+                    <div className="absolute inset-0 bg-gradient-to-r from-purple-500/5 to-transparent opacity-0 hover:opacity-100 transition-opacity duration-300 pointer-events-none"></div>
+                    <SandpackCodeEditor 
+                      showLineNumbers={true} 
+                      showInlineErrors={true}
+                      wrapContent={true}
+                      className="w-full h-full"
+                      style={{ height: 'calc(100vh - 140px)' }}
+                    />
+                  </div>
+                  <div className="w-1/2 h-full relative">
+                    <div className="absolute inset-0 bg-gradient-to-l from-pink-500/5 to-transparent opacity-0 hover:opacity-100 transition-opacity duration-300 pointer-events-none"></div>
+                    <SandpackPreview 
+                      showRefreshButton={true}
+                      showOpenInCodeSandbox={false}
+                      className="w-full h-full" 
+                      style={{ height: 'calc(100vh - 140px)' }}
+                    />
+                  </div>
                 </div>
               </div>
             </SandpackProvider>
           </div>
         ) : (
-          <div className="flex-1 p-4 bg-gray-800 overflow-auto">
-            <div className="mb-4 p-4 bg-gray-700 rounded-lg">
-              <h3 className="font-medium mb-2 text-white">Project Explanation</h3>
-              <p className="text-gray-300">{project.explanation}</p>
-            </div>
-            
-            {/* Multi-page website info */}
-            {Object.keys(project.files).filter(file => 
-              file.endsWith('.html') || file.endsWith('.htm')
-            ).length > 1 && (
-              <div className="mb-4 p-4 bg-blue-600/20 border border-blue-500/30 rounded-lg">
-                <h4 className="font-medium mb-2 text-blue-300">🌐 Multi-Page Website Detected</h4>
-                <p className="text-blue-200 text-sm">
-                  This project contains multiple HTML pages. The live preview will show a navigation system 
-                  allowing you to switch between pages. When you export, you'll get a complete multi-page 
-                  website with proper navigation.
-                </p>
+          <div className="flex-1 p-6 bg-gray-900/50 overflow-auto">
+            <div className="max-w-4xl mx-auto">
+             
+              
+              {/* AI Assistant Form */}
+              <div className="p-6 bg-gray-800/60 backdrop-blur-sm rounded-2xl border border-gray-600/50 shadow-xl">
+                <div className="flex items-center space-x-3 mb-6">
+                  <div className="w-10 h-10 bg-gradient-to-r from-purple-500 to-pink-500 rounded-xl flex items-center justify-center">
+                    <Bot className="w-6 h-6 text-white" />
+                  </div>
+                  <div>
+                    <h3 className="text-xl font-semibold text-white">AI Code Assistant</h3>
+                    <p className="text-gray-400 text-sm">Describe what you want to change and let AI help you</p>
+                  </div>
+                </div>
+                
+                <form onSubmit={handleAiAssist} className="space-y-6">
+                  <div>
+                    <label htmlFor="ai-prompt" className="block text-sm font-medium text-gray-300 mb-3">
+                      What would you like to modify?
+                    </label>
+                    <textarea
+                      id="ai-prompt"
+                      className="w-full h-40 p-4 bg-gray-700/80 border border-gray-600/50 rounded-xl text-white focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all duration-200 resize-none placeholder-gray-400"
+                      placeholder="Example: Add dark mode to the application, or create a new contact page"
+                      value={aiPrompt}
+                      onChange={(e) => setAiPrompt(e.target.value)}
+                      required
+                    />
+                    <p className="mt-2 text-xs text-gray-500">
+                      Be specific about what you want to change or add to your project
+                    </p>
+                  </div>
+                  
+                  <button
+                    type="submit"
+                    disabled={isGenerating || !aiPrompt.trim()}
+                    className="group w-full px-6 py-3 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-xl hover:from-purple-700 hover:to-pink-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 font-semibold text-lg shadow-lg shadow-purple-500/25 transform hover:scale-105"
+                  >
+                    {isGenerating ? (
+                      <div className="flex items-center justify-center">
+                        <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin mr-3"></div>
+                        AI is thinking...
+                      </div>
+                    ) : (
+                      <>
+                        <Lightbulb className="w-5 h-5 inline mr-2" />
+                        Update Code with AI
+                        <span className="ml-2 group-hover:translate-x-1 transition-transform duration-200">→</span>
+                      </>
+                    )}
+                  </button>
+                </form>
               </div>
-            )}
-            
-            <form onSubmit={handleAiAssist} className="flex-1 flex flex-col">
-              <div className="mb-4 flex-1">
-                <label htmlFor="ai-prompt" className="block text-sm font-medium text-gray-300 mb-2">
-                  Ask AI to modify your code
-                </label>
-                <textarea
-                  id="ai-prompt"
-                  className="w-full h-40 p-3 bg-gray-700 border border-gray-600 rounded-md text-white focus:ring-blue-500 focus:border-blue-500"
-                  placeholder="Example: Add dark mode to the application, or create a new contact page"
-                  value={aiPrompt}
-                  onChange={(e) => setAiPrompt(e.target.value)}
-                  required
-                />
+              <br></br>
+               {/* Project Explanation Card */}
+               <div className="mb-6 p-6 bg-gray-800/60 backdrop-blur-sm rounded-2xl border border-gray-600/50 shadow-xl">
+                <div className="flex items-center space-x-3 mb-4">
+                  <div className="w-10 h-10 bg-gradient-to-r from-purple-500 to-pink-500 rounded-xl flex items-center justify-center">
+                    <Lightbulb className="w-6 h-6 text-white" />
+                  </div>
+                  <h3 className="text-xl font-semibold text-white">Project Explanation</h3>
+                </div>
+                <p className="text-gray-300 leading-relaxed">{project.explanation}</p>
               </div>
               
-              <button
-                type="submit"
-                disabled={isGenerating || !aiPrompt.trim()}
-                className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 disabled:opacity-50"
-              >
-                {isGenerating ? 'Generating...' : 'Update Code'}
-              </button>
-            </form>
+              {/* Multi-page website info */}
+              {Object.keys(project.files).filter(file => 
+                file.endsWith('.html') || file.endsWith('.htm')
+              ).length > 1 && (
+                <div className="mb-6 p-6 bg-blue-600/10 border border-blue-500/30 rounded-2xl backdrop-blur-sm">
+                  <div className="flex items-start space-x-3">
+                    <div className="w-10 h-10 bg-blue-500 rounded-xl flex items-center justify-center flex-shrink-0">
+                      <Globe className="w-6 h-6 text-white" />
+                    </div>
+                    <div>
+                      <h4 className="text-lg font-semibold text-blue-300 mb-2">Multi-Page Website Detected</h4>
+                      <p className="text-blue-200 leading-relaxed">
+                        This project contains multiple HTML pages. The live preview will show a navigation system 
+                        allowing you to switch between pages. When you export, you'll get a complete multi-page 
+                        website with proper navigation.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+            
           </div>
         )}
       </div>
