@@ -48,11 +48,19 @@ export default function NewProject() {
       try {
         data = await response.json();
       } catch (e) {
-        throw new Error('Failed to parse server response');
+        console.error('Failed to parse response as JSON:', e);
+        console.error('Response status:', response.status);
+        console.error('Response headers:', response.headers);
+        
+        // Try to get the raw text to see what the server actually returned
+        const rawText = await response.text();
+        console.error('Raw response text:', rawText);
+        
+        throw new Error(`Failed to parse server response. Status: ${response.status}. Response: ${rawText.substring(0, 200)}...`);
       }
       
       if (!response.ok) {
-        throw new Error(data.error || 'Failed to generate project');
+        throw new Error(data.error || `Server error: ${response.status}`);
       }
       
       setProject(data.projectId, {   

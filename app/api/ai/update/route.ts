@@ -1,9 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { GoogleGenerativeAI } from '@google/generative-ai';
+import { GoogleGenAI } from '@google/genai';
 import { auth } from '@clerk/nextjs/server';
 
 // Initialize the Google Generative AI SDK
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || '');
+const genAI = new GoogleGenAI({
+  apiKey: process.env.GEMINI_API_KEY || '',
+});
 
 interface UpdateRequest {
   projectId: string;
@@ -60,10 +62,17 @@ export async function POST(request: NextRequest) {
     `;
 
     // Generate content with Gemini
-    const model = genAI.getGenerativeModel({ model: "gemini-1.5-pro" });
-    const result = await model.generateContent(enhancedPrompt);
-    const response = await result.response;
-    const text = response.text();
+    const result = await genAI.models.generateContent({
+      model: "gemini-2.5-flash",
+      contents: [{ text: enhancedPrompt }]
+    });
+    
+    // Get the text content from the response
+    const text = result.text || '';
+
+    if (!text) {
+      return NextResponse.json({ error: 'No content returned from AI' }, { status: 500 });
+    }
     
     // Parse the JSON output
     let updatedFiles: UpdatedFiles;

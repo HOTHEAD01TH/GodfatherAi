@@ -1,10 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { GoogleGenerativeAI } from '@google/generative-ai';
+import { GoogleGenAI } from '@google/genai';
 import { auth } from '@clerk/nextjs/server';
 import { v4 as uuidv4 } from 'uuid';
 
 // Initialize the Google Generative AI SDK
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || '');
+const genAI = new GoogleGenAI({
+  apiKey: process.env.GEMINI_API_KEY || '',
+});
 
 interface GenerateRequest {
   prompt: string;
@@ -60,7 +62,7 @@ export async function POST(request: NextRequest) {
     `;
 
     // Generate content with Gemini with timeout
-    const model = genAI.getGenerativeModel({ model: "gemini-1.5-pro" });
+    const model = await genAI.models.get({ model: "gemini-2.5-flash" });
     
     // Create a timeout promise
     const timeoutPromise = new Promise((_, reject) => {
@@ -68,24 +70,67 @@ export async function POST(request: NextRequest) {
     });
 
     // Race the API call against the timeout
-    const result = await Promise.race([
-      model.generateContent(enhancedPrompt),
-      timeoutPromise
-    ]) as any;
+    let result;
+    try {
+      result = await Promise.race([
+        genAI.models.generateContent({
+          model: "gemini-2.5-flash",
+          contents: [{ text: enhancedPrompt }]
+        }),
+        timeoutPromise
+      ]) as any;
+    } catch (error) {
+      console.error('Error calling Gemini API:', error);
+      
+      // Try fallback model if the first one fails
+      try {
+        console.log('Trying fallback model gemini-1.5-pro...');
+        result = await Promise.race([
+          genAI.models.generateContent({
+            model: "gemini-1.5-pro",
+            contents: [{ text: enhancedPrompt }]
+          }),
+          timeoutPromise
+        ]) as any;
+      } catch (fallbackError) {
+        console.error('Fallback model also failed:', fallbackError);
+        throw new Error(`AI service unavailable: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      }
+    }
 
-    const response = await result.response;
-    const text = response.text();
+    console.log('Gemini API result:', result);
+    console.log('Result type:', typeof result);
+    console.log('Result keys:', Object.keys(result || {}));
+
+    if (!result) {
+      console.error('Invalid result structure:', result);
+      return NextResponse.json({ error: 'Invalid response from AI service' }, { status: 500 });
+    }
+
+    // Get the text content from the response
+    const text = result.text || '';
+
+    if (!text) {
+      return NextResponse.json({ error: 'No content returned from AI' }, { status: 500 });
+    }
+
+    console.log('Generated text:', text);
     
     // Parse the JSON output
     let generatedFiles: GeneratedFiles;
     try {
       // Extract JSON from the text (in case Gemini adds any extra text)
       const jsonMatch = text.match(/\{[\s\S]*\}/);
-      if (!jsonMatch) throw new Error("No valid JSON found in the response");
+      if (!jsonMatch) {
+        console.error('No JSON found in text:', text);
+        throw new Error("No valid JSON found in the response");
+      }
       
       generatedFiles = JSON.parse(jsonMatch[0]);
+      console.log('Parsed generated files:', generatedFiles);
     } catch (error) {
       console.error("Error parsing Gemini output:", error);
+      console.error("Raw text that failed to parse:", text);
       return NextResponse.json({ error: 'Failed to parse AI output' }, { status: 500 });
     }
 
