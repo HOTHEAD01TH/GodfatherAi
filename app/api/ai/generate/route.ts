@@ -66,7 +66,7 @@ export async function POST(request: NextRequest) {
     
     // Create a timeout promise
     const timeoutPromise = new Promise((_, reject) => {
-      setTimeout(() => reject(new Error('Request timed out')), 30000); // 30 second timeout
+      setTimeout(() => reject(new Error('Request timed out')), 120000); // 30 second timeout
     });
 
     // Race the API call against the timeout

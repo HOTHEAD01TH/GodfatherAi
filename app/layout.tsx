@@ -3,7 +3,7 @@ import './globals.css';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'AI Code Builder',
+  title: 'God Father AI',
   description: 'Build web applications with AI',
 };
 

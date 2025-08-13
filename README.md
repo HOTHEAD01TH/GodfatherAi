@@ -1,96 +1,105 @@
-# 🚀 AI Code Builder
+# Godfather AI - AI-Powered Web Development Platform
 
-A powerful web-based IDE that uses AI to help you build, modify, and export web applications with ease.
-
-![AI Code Builder](https://user-images.githubusercontent.com/placeholder/ai-code-builder-screenshot.png)
+Transform your ideas into powerful web applications with AI assistance. Code, deploy, and scale with the intelligence of artificial intelligence.
 
 ## ✨ Features
 
-- **Live Code Editor** - Edit code with real-time preview and syntax highlighting
-- **AI-Powered Assistance** - Generate and modify code using natural language prompts
-- **Project Export** - Download your projects as ZIP files to use anywhere
-- **Project Management** - Organize and access all your projects from a central dashboard
-- **Modern UI** - Beautiful dark-themed interface with responsive design
+- **AI-Powered Development**: Generate complete web applications from natural language descriptions
+- **Multi-Page Website Support**: Create complex websites with multiple HTML pages and navigation
+- **Live Preview**: See your changes in real-time with integrated live preview
+- **Modern UI**: Beautiful, responsive interface with gradient designs and animations
+- **Export & Deploy**: Download projects as ZIP files or deploy directly to your preferred platform
+- **Team Collaboration**: Work together with your team in real-time
 
-## 🔮 Coming Soon
+## 🚀 Multi-Page Website Support
 
-- **Code Templates** - Start new projects from pre-built templates
-- **Component Library** - Drag and drop UI components into your projects
-- **Collaborative Editing** - Work on projects with team members in real-time
-- **Version History** - Track changes and revert to previous versions
-- **Deployment Options** - Deploy your projects directly to hosting services
+Godfather AI now supports creating multi-page websites! Here's how it works:
 
-## 🚀 Getting Started
+### Creating Multi-Page Websites
 
-### Prerequisites
+1. **Describe Multiple Pages**: When creating a new project, mention multiple pages in your description:
+   ```
+   "A business website with home page, about page, services page, and contact page"
+   ```
 
-- Node.js (>= 14.x)
-- npm or yarn
-- Clerk account for authentication
+2. **Automatic Navigation**: The AI will generate a complete website with:
+   - Individual HTML files for each page
+   - A navigation system to switch between pages
+   - Consistent styling across all pages
+   - Proper file structure
 
-### Installation
+3. **Live Preview**: The editor automatically detects multi-page websites and shows:
+   - A navigation bar at the top
+   - An iframe preview of the selected page
+   - Easy switching between different pages
 
-1. Clone the repository
-```bash
-git clone <repository-url>
-cd ai-code-builder
+4. **Export**: When you export a multi-page website, you get:
+   - A complete ZIP file with all HTML pages
+   - A main `index.html` with navigation
+   - All CSS, JavaScript, and asset files
+   - Ready-to-deploy website
+
+### Example Multi-Page Project
+
+```
+📁 project/
+├── index.html          # Main navigation page
+├── home.html          # Home page content
+├── about.html         # About page content
+├── services.html      # Services page content
+├── contact.html       # Contact page content
+├── styles.css         # Shared styles
+└── script.js          # Shared JavaScript
 ```
 
-2. Install dependencies
-```bash
-npm install
-# or
-yarn install
-```
+## 🎨 UI Improvements
 
-3. Set up environment variables
-Create a `.env.local` file in the root directory with the following variables:
-```
-NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=your_clerk_publishable_key
-CLERK_SECRET_KEY=your_clerk_secret_key
-NEXT_PUBLIC_CLERK_SIGN_IN_URL=/sign-in
-NEXT_PUBLIC_CLERK_SIGN_UP_URL=/sign-up
-NEXT_PUBLIC_CLERK_AFTER_SIGN_IN_URL=/dashboard
-NEXT_PUBLIC_CLERK_AFTER_SIGN_UP_URL=/dashboard
-```
+The platform now features a modern, consistent design across all pages:
 
-4. Run the development server
-```bash
-npm run dev
-# or
-yarn dev
-```
+- **Gradient Backgrounds**: Beautiful purple-to-pink gradients
+- **Border Beam Effects**: Animated borders with smooth transitions
+- **Responsive Design**: Works perfectly on all device sizes
+- **Modern Typography**: Clean, readable fonts with proper hierarchy
+- **Smooth Animations**: Hover effects and transitions throughout
 
-5. Open [http://localhost:3000](http://localhost:3000) in your browser
+## 🛠️ Getting Started
 
-## 📝 Usage
+1. **Sign Up**: Create your account at [godfather-ai.com](https://godfather-ai.com)
+2. **Create Project**: Describe what you want to build
+3. **Edit & Preview**: Use the live editor to make changes
+4. **Export**: Download your project as a ZIP file
+5. **Deploy**: Upload to your preferred hosting platform
 
-1. **Create a Project** - Start a new project from the dashboard
-2. **Edit Code** - Use the code editor to write and modify your code
-3. **Use AI Assistance** - Enter prompts to generate or update code automatically
-4. **Preview Changes** - See your changes in real-time with the integrated preview
-5. **Export Project** - Download your project as a ZIP file when ready
+## 🔧 Technical Details
 
-## 🛠️ Tech Stack
+- **Frontend**: Next.js 14 with TypeScript
+- **Styling**: Tailwind CSS with custom components
+- **Code Editor**: Sandpack for live preview
+- **Authentication**: Clerk for secure user management
+- **State Management**: Zustand for client-side state
 
-- [Next.js](https://nextjs.org/) - React framework for building the UI
-- [Clerk](https://clerk.dev/) - Authentication and user management
-- [CodeSandbox](https://codesandbox.io/) - Embedded code editor and preview
-- [Tailwind CSS](https://tailwindcss.com/) - Utility-first CSS framework
-- [OpenAI](https://openai.com/) - AI model for code generation
-- [TypeScript](https://www.typescriptlang.org/) - Type safety throughout the codebase
+## 📱 Supported Technologies
+
+- **HTML5**: Semantic markup and modern elements
+- **CSS3**: Flexbox, Grid, animations, and responsive design
+- **JavaScript**: ES6+ features and modern syntax
+- **Frameworks**: React, Vue, Angular (when specified)
+- **Libraries**: Bootstrap, Tailwind, and other popular CSS frameworks
 
 ## 🤝 Contributing
 
-Contributions are welcome! Please feel free to submit a Pull Request.
+We welcome contributions! Please see our [Contributing Guide](CONTRIBUTING.md) for details.
 
 ## 📄 License
 
-This project is licensed under the MIT License - see the LICENSE file for details.
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
-## 🙏 Acknowledgements
+## 🆘 Support
 
-- [Clerk](https://clerk.dev/) for authentication
-- [CodeSandbox](https://codesandbox.io/) for the embedded editor
-- [OpenAI](https://openai.com/) for AI capabilities
-- [Tailwind CSS](https://tailwindcss.com/) for styling
+- **Documentation**: [docs.godfather-ai.com](https://docs.godfather-ai.com)
+- **Discord**: [Join our community](https://discord.gg/godfather-ai)
+- **Email**: support@godfather-ai.com
+
+---
+
+Built with ❤️ by the Godfather AI team
